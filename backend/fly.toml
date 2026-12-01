@@ -12,7 +12,7 @@ primary_region = "iad"
 
 [env]
   AUTOAPPLY_DATA_DIR = "/data"
-  SUBMIT_REAL_FORM = "false"
+  SUBMIT_REAL_FORM = "true"
   MAX_CONCURRENT_RUNS = "2"
 
 [mounts]

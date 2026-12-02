@@ -55,7 +55,12 @@ function ClerkBridge({ children }: ClerkAuthProps) {
         });
       },
       signOut: () => clerk.signOut(),
-      afterAccountDeleted: () => clerk.signOut({ redirectUrl: paths.accountDeleted }),
+      afterAccountDeleted: () =>
+        // The user is already gone, so sign-out can fail; a full page load makes Clerk
+        // drop the session it still holds in memory.
+        clerk
+          .signOut({ redirectUrl: paths.accountDeleted })
+          .catch(() => window.location.assign(paths.accountDeleted)),
     }),
     [clerk],
   );

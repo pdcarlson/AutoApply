@@ -33,7 +33,7 @@ class Account:
     worker: object  # AgentWorker
 
 
-class Accounts:
+class Accounts:  # pylint: disable=too-many-instance-attributes  # services plus account state
     """The accounts by user id. Thread-safe.
 
     The Clerk session token's user id picks the account, whose files live in
@@ -49,6 +49,7 @@ class Accounts:
         self._make_worker = make_worker
         self._lock = threading.RLock()
         self._accounts: dict[str, Account] = {}
+        self._deleted: set[str] = set()
         self._running = False
         for folder in sorted(self._users_dir().glob("*")):
             if folder.is_dir() and USER_ID.match(folder.name):
@@ -88,6 +89,8 @@ class Accounts:
         if not USER_ID.match(user_id or ""):
             raise unauthenticated()
         with self._lock:
+            if user_id in self._deleted:  # its Clerk token stays valid for up to a minute
+                raise unauthenticated()
             account = self._accounts.get(user_id)
             if account is not None:
                 return account
@@ -116,6 +119,7 @@ class Accounts:
         """
         with self._lock:
             account = self._accounts.pop(user_id, None)
+            self._deleted.add(user_id)
         if account is None:
             return
         account.worker.cancel_current()

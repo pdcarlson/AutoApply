@@ -9,17 +9,14 @@ from starlette.websockets import WebSocketDisconnect
 from server.clerk import bearer_token, issuer_from_publishable_key
 from server.routes.live import CLOSE_NO_BROWSER
 from server.routes.live import CLOSE_UNAUTHENTICATED, LIVE_PROTOCOL
-from server.tests.clerk_helpers import (ALICE, BOB, ISSUER, OTHER_KEY, FakeClerkUsers, as_user,
-                                        token)
+from server.tests.clerk_helpers import ALICE, BOB, ISSUER, OTHER_KEY, as_user, token
 from server.tests.job_helpers import add_job, apply, upload_resume
 
 
 @pytest.fixture(name="api")
 def fixture_api(make_app):
     """A TestClient over a fresh data folder; each request says who it is for."""
-    app = make_app()
-    app.state.accounts.forget(ALICE)  # make_app opens Alice's account; these tests start bare
-    app.state.accounts.clerk_users = FakeClerkUsers()
+    app = make_app(open_alice=False)
     with TestClient(app) as test_client:
         yield test_client
 
@@ -138,6 +135,14 @@ def test_delete_account_removes_only_that_user(api, data_dir):
     assert (data_dir / "users" / BOB / "state.json").is_file()
     assert api.app.state.accounts.clerk_users.deleted == [ALICE]
     assert [account.user_id for account in api.app.state.accounts.all()] == [BOB]
+
+
+def test_a_deleted_users_token_is_refused(api, data_dir):
+    """A deleted user's still-valid token gets 401 and doesn't bring their folder back."""
+    api.get("/api/session", headers=as_user(ALICE))
+    assert api.delete("/api/account", headers=as_user(ALICE)).status_code == 204
+    assert api.get("/api/jobs", headers=as_user(ALICE)).status_code == 401
+    assert not (data_dir / "users" / ALICE).exists()
 
 
 # ----- the live view socket -----

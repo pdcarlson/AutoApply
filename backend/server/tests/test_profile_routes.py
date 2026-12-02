@@ -213,5 +213,4 @@ def test_delete_account_removes_the_resume(client, app):
     _upload_example(client)
     assert client.delete("/api/account").status_code == 204
     assert not app.state.store.path("resume").exists()
-    assert client.get("/api/resume/parse").status_code == 404
-    assert client.get("/api/profile").json()["resume"] is None
+    assert not app.state.store.data_dir.exists()

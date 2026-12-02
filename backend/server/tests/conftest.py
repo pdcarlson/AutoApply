@@ -58,12 +58,13 @@ def fixture_unfillable(monkeypatch):
 def fixture_make_app(data_dir, server_env):  # pylint: disable=unused-argument  # sets the env
     """Builds apps on the same data folder; afterwards, closes the form windows they hold.
 
-    Each app trusts the test signing key, lists only the fake job boards, and has Alice's
-    account open, with her store, bank and worker on app.state for the tests to reach.
+    Each app trusts the test signing key, lists only the fake job boards, and (unless
+    `open_alice` is False) has Alice's account open, with her store, bank and worker on
+    app.state for the tests to reach.
     """
     built_apps = []
 
-    def build(start_worker: bool = False, **overrides):
+    def build(start_worker: bool = False, open_alice: bool = True, **overrides):
         config = load_config(data_dir)
         config.allowed_origins = (ORIGIN,)
         config.submit_real_form = False  # tests opt in explicitly
@@ -74,9 +75,10 @@ def fixture_make_app(data_dir, server_env):  # pylint: disable=unused-argument  
         built.state.accounts.clerk_users = FakeClerkUsers()
         built.state.job_feed = JobFeed(config.data_dir / "job_feed.json",
                                        boards=fake_site.fake_boards(), keep=None)
-        alice = built.state.accounts.get(ALICE)
-        built.state.store, built.state.answer_bank = alice.store, alice.bank
-        built.state.worker = alice.worker
+        if open_alice:
+            alice = built.state.accounts.get(ALICE)
+            built.state.store, built.state.answer_bank = alice.store, alice.bank
+            built.state.worker = alice.worker
         built_apps.append(built)
         return built
     yield build

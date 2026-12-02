@@ -1,8 +1,8 @@
 # Coding Standards
 
-How code in AutoApply should look. The backend model is the original agent in
-`backend/agent/` (as written on the `pdcarlson/agent` branch): simple, object-oriented, and easy
-for a person to read. When this guide and that code disagree, this guide wins.
+How code in AutoApply should look. The backend model is `backend/agent/runner/apply_run.py`:
+simple, object-oriented, and easy for a person to read. When this guide and that code disagree,
+this guide wins.
 
 The goal: Set coding standards that the entire repo can follow.
 

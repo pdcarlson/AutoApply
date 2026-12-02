@@ -209,7 +209,7 @@ def test_docx_resume_parses(client):
 
 
 def test_delete_account_removes_the_resume(client, app):
-    """Delete account removes the resume."""
+    """Deleting the account removes the resume with the rest of the user's folder."""
     _upload_example(client)
     assert client.delete("/api/account").status_code == 204
     assert not app.state.store.path("resume").exists()

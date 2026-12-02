@@ -33,7 +33,7 @@ class Account:
     worker: object  # AgentWorker
 
 
-class Accounts:  # pylint: disable=too-many-instance-attributes  # services plus account state
+class Accounts:  # pylint: disable=too-many-instance-attributes  # injected services + guarded state
     """The accounts by user id. Thread-safe.
 
     The Clerk session token's user id picks the account, whose files live in
@@ -114,8 +114,8 @@ class Accounts:  # pylint: disable=too-many-instance-attributes  # services plus
     def forget(self, user_id: str) -> None:
         """Remove an account for DELETE /account.
 
-        Stops the worker, closes its browsers (nobody else can reach them), and removes the
-        folder and the Clerk user.
+        Stops the worker, closes its browsers (nobody else can reach them), removes the folder
+        and the Clerk user, and refuses the user from then on.
         """
         with self._lock:
             account = self._accounts.pop(user_id, None)

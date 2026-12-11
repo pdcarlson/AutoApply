@@ -25,7 +25,7 @@ export function InboxPage() {
   const [filter, setFilter] = useState<InboxFilter>('all');
   const [flashId, setFlashId] = useFlashedJob();
   const { expandedId, setExpanded } = useExpandedJob(jobs.data);
-  const { applyTo, skipJob, isApplying } = useInboxActions({ expandedId, setExpanded });
+  const { applyTo, skipJob, removeJob, isApplying } = useInboxActions({ expandedId, setExpanded });
 
   const all = inboxJobs(jobs.data ?? []);
   const visible = visibleJobs(all, filter);
@@ -87,6 +87,7 @@ export function InboxPage() {
                   onToggleExpanded={() => setExpanded(expandedId === job.id ? null : job.id)}
                   onToggleChecked={() => toggleChecked(job)}
                   onSkip={() => skipJob(job)}
+                  onRemove={() => removeJob(job)}
                   onApply={() => applyTo([job.id])}
                   applying={isApplying}
                 />

@@ -1,4 +1,4 @@
-/** Applying to and skipping Inbox jobs, with toasts that can undo them. */
+/** Applying to, skipping and removing Inbox jobs, with toasts that can undo them. */
 import type { Job } from '@/api/types';
 import {
   useAgentStatus,
@@ -17,7 +17,7 @@ interface InboxActionOptions {
   setExpanded: (jobId: string | null) => void;
 }
 
-/** `applyTo` queues jobs (or asks to confirm the profile first); `skipJob` hides one. */
+/** `applyTo` queues jobs (or asks to confirm the profile first); `skipJob` and `removeJob` hide one. */
 export function useInboxActions({ expandedId, setExpanded }: InboxActionOptions) {
   const session = useSession();
   const dailyLimit = useAgentStatus().data?.dailyLimit;
@@ -50,15 +50,19 @@ export function useInboxActions({ expandedId, setExpanded }: InboxActionOptions)
     });
   };
 
-  const skipJob = (job: Job) =>
+  const hide = (job: Job, message: string) =>
     skip.mutate(job.id, {
       onSuccess: () => {
         if (expandedId === job.id) setExpanded(null);
-        notify(`Skipped ${job.company}. It stays hidden, even after the next refresh.`, {
-          undo: () => restore.mutate(job.id),
-        });
+        notify(message, { undo: () => restore.mutate(job.id) });
       },
+      onError: (error) => notify(`Couldn’t remove ${job.company}. ${error.message}`),
     });
 
-  return { applyTo, skipJob, isApplying: apply.isPending };
+  const skipJob = (job: Job) =>
+    hide(job, `Skipped ${job.company}. It stays hidden, even after the next refresh.`);
+
+  const removeJob = (job: Job) => hide(job, `Removed ${job.company} from your Inbox.`);
+
+  return { applyTo, skipJob, removeJob, isApplying: apply.isPending };
 }

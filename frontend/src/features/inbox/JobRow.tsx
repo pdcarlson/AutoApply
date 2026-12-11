@@ -19,6 +19,7 @@ interface JobRowProps {
   onToggleExpanded: () => void;
   onToggleChecked: () => void;
   onSkip: () => void;
+  onRemove: () => void;
   onApply: () => void;
   /** True while an Apply request is in flight, which disables every row's Apply. */
   applying: boolean;
@@ -34,6 +35,7 @@ export function JobRow({
   onToggleExpanded,
   onToggleChecked,
   onSkip,
+  onRemove,
   onApply,
   applying,
 }: JobRowProps) {
@@ -92,7 +94,7 @@ export function JobRow({
         >
           <Icon name="chevron" className={cx(expanded && styles.flip)} />
         </IconButton>
-        <span className={styles.rowApply}>
+        <span className={styles.rowActions}>
           {job.state === 'open' && (
             <Button
               size="sm"
@@ -104,6 +106,9 @@ export function JobRow({
               Apply
             </Button>
           )}
+          <IconButton plain size="sm" label={`Remove ${job.company} from Inbox`} onClick={onRemove}>
+            <Icon name="trash" />
+          </IconButton>
         </span>
       </div>
       {expanded && (

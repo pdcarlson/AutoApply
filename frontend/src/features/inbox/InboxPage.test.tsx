@@ -62,6 +62,24 @@ describe('InboxPage', () => {
     expect(db.jobs.find((j) => j.id === 'job-101')?.state).toBe('open');
   });
 
+  it('removes a job from its row, and undo brings it back', async () => {
+    signIn();
+    const user = userEvent.setup();
+    renderAt(inbox, '/inbox');
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Remove Acme Robotics from Inbox' }),
+    );
+
+    expect(await screen.findByText('Removed Acme Robotics from your Inbox.')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Acme Robotics ·/ })).not.toBeInTheDocument(),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByRole('button', { name: /^Acme Robotics ·/ })).toBeInTheDocument();
+  });
+
   it('asks to confirm the profile before applying', async () => {
     signIn({ confirmed: false });
     const user = userEvent.setup();

@@ -1,7 +1,7 @@
-"""Application routes: submitting, finishing a handoff, and listing and updating applications."""
+"""Application routes: submitting, finishing a handoff, and listing, changing and removing them."""
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, Request
+from fastapi import APIRouter, Body, Depends, Request, Response
 
 from server.accounts import get_worker
 from server.applications import records
@@ -66,3 +66,14 @@ def patch_application(app_id: str, body: Any = Body(None), store: Store = Depend
             raise not_found("Application")
         records.set_status(record, status, store.now_iso())
         return records.to_summary(record, store.now())
+
+
+@router.delete("/applications/{app_id}", status_code=204)
+def delete_application(app_id: str, store: Store = Depends(get_store)):
+    """Delete an application; its posting shows as open again and can be applied to."""
+    with store.tx() as db:
+        record = records.find(db, app_id)
+        if record is None:
+            raise not_found("Application")
+        records.remove(store, db, record)
+    return Response(status_code=204)

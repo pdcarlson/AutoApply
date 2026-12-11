@@ -70,6 +70,29 @@ def test_dry_run_submit(client, app, ready):
     assert post_submit(client, ready).status_code == 409
 
 
+def test_removed_application_can_be_applied_to_again(client, app, ready):
+    """Removing an application deletes it and its screenshot but keeps the Answer bank."""
+    app_id = post_submit(client, ready).json()["id"]
+    screenshot = app.state.store.path("screenshots", f"{ready}-filled.png")
+    answers = client.get("/api/answers").json()
+    assert screenshot.is_file() and answers
+
+    assert client.delete(f"/api/applications/{app_id}").status_code == 204
+    assert client.get("/api/applications").json() == []
+    assert not screenshot.is_file()
+    assert client.get("/api/answers").json() == answers
+    assert client.delete(f"/api/applications/{app_id}").status_code == 404
+
+    again = add_job(client, FAKE_URL)
+    assert again["id"] == ready and again["state"] == "open"
+    apply(client, ready)
+    assert app.state.worker.run_next() == ready
+    assert job_detail(client, ready)["state"] == "ready"
+    resent = post_submit(client, ready).json()["id"]
+    timeline = client.get(f"/api/applications/{resent}").json()["timeline"]
+    assert sum(event["text"].startswith("Not sent") for event in timeline) == 1
+
+
 def test_real_submit_against_the_fake_form(client, app, ready, monkeypatch):
     """Submit presses Submit on the page held open since the fill: no new browser, no refill."""
     app.state.config.submit_real_form = True

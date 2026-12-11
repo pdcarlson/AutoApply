@@ -5,7 +5,7 @@ import { db } from '@/mocks/db';
 import { toApplicationSummary } from '@/mocks/wire';
 import { apiPath, notFound, ok } from './respond';
 
-/** Listing sent applications and moving them between statuses. */
+/** Listing sent applications, moving them between statuses, and deleting them. */
 export const applicationHandlers = [
   http.get(apiPath('/applications'), async () => {
     return ok(db.applications.map(toApplicationSummary));
@@ -34,5 +34,11 @@ export const applicationHandlers = [
       });
     }
     return ok(toApplicationSummary(application));
+  }),
+  http.delete(apiPath('/applications/:id'), async ({ params }) => {
+    const application = db.applications.find((candidate) => candidate.id === params.id);
+    if (!application) return notFound('Application');
+    db.applications = db.applications.filter((other) => other !== application);
+    return ok();
   }),
 ];

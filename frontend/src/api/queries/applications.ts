@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { answersApi, applicationsApi } from '@/api/endpoints';
 import type { AnswerInput, ApplicationStatus } from '@/api/types';
+import { useInvalidateWork } from './invalidation';
 import { queryKeys } from './keys';
 
 /** Every sent application, newest first. */
@@ -29,6 +30,12 @@ export function useSetApplicationStatus() {
         client.invalidateQueries({ queryKey: queryKeys.application(application.id) }),
       ]),
   });
+}
+
+/** Deletes an application so its job can be applied to again. */
+export function useDeleteApplication() {
+  const invalidate = useInvalidateWork();
+  return useMutation({ mutationFn: applicationsApi.remove, onSuccess: invalidate });
 }
 
 /** Every saved answer. */

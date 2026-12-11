@@ -2,11 +2,12 @@
 import type { Application, ApplicationStatus, Job } from '@/api/types';
 import { useOverlays } from '@/app/providers/overlays';
 import { Chip } from '@/components/ui/Badges';
-import { Button, LinkButton } from '@/components/ui/Button';
+import { Button, IconButton, LinkButton } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { APPLICATION_STATUSES, APPLICATION_STATUS_LABELS } from '@/lib/jobStatus';
 import { daysAgo, formatDateTime, formatDay, formatTime } from '@/lib/format';
 import { cx } from '@/lib/cx';
+import { useRemove } from './useRemove';
 import { useStatusChange } from './useStatusChange';
 import styles from './ApplicationList.module.css';
 
@@ -42,6 +43,7 @@ interface ReadyRowProps {
 
 function ReadyRow({ job }: ReadyRowProps) {
   const { open } = useOverlays();
+  const { removeReady } = useRemove();
   return (
     <li className={cx(styles.row, styles.ready)}>
       <div className={styles.main}>
@@ -72,6 +74,14 @@ function ReadyRow({ job }: ReadyRowProps) {
         <Button variant="primary" size="sm" onClick={() => open({ type: 'review', jobId: job.id })}>
           Review and submit
         </Button>
+        <IconButton
+          plain
+          size="sm"
+          label={`Remove ${job.company}`}
+          onClick={() => removeReady(job)}
+        >
+          <Icon name="trash" />
+        </IconButton>
       </div>
     </li>
   );
@@ -84,6 +94,7 @@ interface ApplicationRowProps {
 function ApplicationRow({ application }: ApplicationRowProps) {
   const { open } = useOverlays();
   const { change, pending } = useStatusChange();
+  const { removeApplication } = useRemove();
   const selectId = `status-${application.id}`;
   const confirmation = application.confirmation
     ? {
@@ -148,6 +159,14 @@ function ApplicationRow({ application }: ApplicationRowProps) {
         >
           Details
         </LinkButton>
+        <IconButton
+          plain
+          size="sm"
+          label={`Remove application to ${application.company}`}
+          onClick={() => removeApplication(application)}
+        >
+          <Icon name="trash" />
+        </IconButton>
       </div>
     </li>
   );

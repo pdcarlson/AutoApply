@@ -169,6 +169,8 @@ export const applicationsApi = {
   /** PATCH /applications/:id { status } → 200 Application. */
   setStatus: (id: string, status: ApplicationStatus) =>
     http.patch<Application>(`/applications/${id}`, { status }),
+  /** DELETE /applications/:id → 204. Its posting can be applied to again; answers are kept. */
+  remove: (id: string) => http.delete(`/applications/${id}`),
 };
 
 /** The Answer bank. */

@@ -106,6 +106,18 @@ def set_status(record: dict, status: str | None, now: str) -> None:
                                    "at": record.get("submittedAt") or now})
 
 
+def remove(store: Store, db: Db, record: dict) -> None:
+    """Delete the application and its screenshot, and skip its job so it can be applied to again."""
+    db.applications = [other for other in db.applications if other is not record]
+    job = jobs.find(db, record.get("jobId") or "")
+    if job is not None:
+        jobs.skip(db, job)
+        job["timeline"] = []
+    if record.get("screenshotUrl"):
+        store.path("screenshots", record["screenshotUrl"].rsplit("/", 1)[-1]).unlink(
+            missing_ok=True)
+
+
 class ApplicationRecorder:
     """Turns jobs into application records, inside one open `store.tx()`."""
 

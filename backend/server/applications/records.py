@@ -112,10 +112,9 @@ def remove(store: Store, db: Db, record: dict) -> None:
     job = jobs.find(db, record.get("jobId") or "")
     if job is not None:
         jobs.skip(db, job)
-        job["timeline"] = []
-    if record.get("screenshotUrl"):
-        store.path("screenshots", record["screenshotUrl"].rsplit("/", 1)[-1]).unlink(
-            missing_ok=True)
+        job["timeline"] = []  # so the next attempt's history starts fresh
+    if screenshot := record.get("screenshotUrl"):
+        store.path("screenshots", Path(screenshot).name).unlink(missing_ok=True)
 
 
 class ApplicationRecorder:

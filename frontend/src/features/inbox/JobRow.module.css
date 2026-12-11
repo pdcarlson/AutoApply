@@ -28,7 +28,7 @@
 /* Keep these columns in step with the header row in JobTable.module.css. */
 .grid {
   display: grid;
-  grid-template-columns: 28px 64px minmax(0, 1fr) 124px 104px 132px 40px 72px;
+  grid-template-columns: 28px 64px minmax(0, 1fr) 124px 104px 132px 40px 112px;
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
@@ -112,9 +112,11 @@
   transform: rotate(180deg);
 }
 
-.rowApply {
+.rowActions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 8px;
 }
 
 .detail {
@@ -126,7 +128,7 @@
 
 @media (width <= 1179px) {
   .grid {
-    grid-template-columns: 28px 56px minmax(0, 1fr) 112px 92px 124px 40px 72px;
+    grid-template-columns: 28px 56px minmax(0, 1fr) 112px 92px 124px 40px 112px;
     gap: 10px;
   }
 
@@ -141,7 +143,7 @@
     grid-template-areas:
       'check title when'
       'check title status'
-      'check title apply';
+      'check title actions';
     gap: 4px 12px;
     padding: 12px 14px;
   }
@@ -166,8 +168,8 @@
     justify-self: end;
   }
 
-  .rowApply {
-    grid-area: apply;
+  .rowActions {
+    grid-area: actions;
     margin-top: 4px;
   }
 

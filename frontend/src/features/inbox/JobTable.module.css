@@ -9,7 +9,7 @@
 /* Keep these columns in step with the row grid in JobRow.module.css. */
 .head {
   display: grid;
-  grid-template-columns: 28px 64px minmax(0, 1fr) 124px 104px 132px 40px 72px;
+  grid-template-columns: 28px 64px minmax(0, 1fr) 124px 104px 132px 40px 112px;
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
@@ -30,7 +30,7 @@
 
 @media (width <= 1179px) {
   .head {
-    grid-template-columns: 28px 56px minmax(0, 1fr) 112px 92px 124px 40px 72px;
+    grid-template-columns: 28px 56px minmax(0, 1fr) 112px 92px 124px 40px 112px;
     gap: 10px;
   }
 }
